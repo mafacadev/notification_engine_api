@@ -39,7 +39,7 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 
-  gem 'sidekiq', '~> 6.4.2'
+  gem 'sidekiq', '~> 7.3.9'
 end
 
 
