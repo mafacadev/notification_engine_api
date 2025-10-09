@@ -1,0 +1,2 @@
+class NotificationRequest < ApplicationRecord
+end

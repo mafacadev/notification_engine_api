@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # 1. El servicio principal de la aplicación Rails
+  app:
+    build: . # Usa el Dockerfile en este directorio para construir la imagen
+    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails s -p 3000 -b '0.0.0.0'"
+    volumes:
+      - .:/usr/src/app # Monta el directorio local al contenedor para desarrollo en caliente
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+      - redis
+    environment:
+      RAILS_ENV: development
+      DATABASE_HOST: db # ¡Muy importante! Usamos el nombre del servicio de Docker
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: password_temporal # Debes cambiarla en tu database.yml
+
+  # 2. El servicio de la base de datos PostgreSQL
+  db:
+    image: postgres:13-alpine # Imagen ligera y estable
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password_temporal # Debe coincidir con el valor en la app
+      POSTGRES_DB: notification_engine_api_development
+
+  # 3. El servicio de la cola de mensajes para Sidekiq
+  redis:
+    image: redis:6-alpine
+    volumes:
+      - redis_data:/data
+
+  # 4. El servicio Worker que procesará las colas (lo usaremos pronto)
+  sidekiq:
+    build: .
+    command: bundle exec sidekiq -C config/sidekiq.yml
+    volumes:
+      - .:/usr/src/app
+    depends_on:
+      - db
+      - redis
+    environment:
+      RAILS_ENV: development
+      DATABASE_HOST: db
+
+volumes:
+  postgres_data:
+  redis_data:
