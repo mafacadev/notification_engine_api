@@ -22,10 +22,7 @@ default: &default
 
 development:
   <<: *default
-  database: notification_engine_api_development # Nombre de la DB
-  username: <%= ENV.fetch("DATABASE_USERNAME") { "postgres" } %> # Lee la variable de Docker
-  password: <%= ENV.fetch("DATABASE_PASSWORD") { "password_temporal" } %> # Lee la variable de Docker
-  host: <%= ENV.fetch("DATABASE_HOST") { "localhost" } %> # Lee la variable de Docker (db)
+  url: <%= ENV.fetch("DATABASE_URL") { "postgresql://#{ENV.fetch('DATABASE_USERNAME', 'postgres')}:#{ENV.fetch('DATABASE_PASSWORD', 'secure_dev_password_2024')}@#{ENV.fetch('DATABASE_HOST', 'localhost')}:#{ENV.fetch('DATABASE_PORT', '5432')}/notification_engine_api_development" } %>
   pool: 5
 
   # The specified database role being used to connect to PostgreSQL.

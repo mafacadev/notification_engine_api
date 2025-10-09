@@ -14,9 +14,11 @@ services:
       - redis
     environment:
       RAILS_ENV: development
+      DATABASE_URL: postgresql://postgres:secure_dev_password_2024@db:5432/notification_engine_api_development
       DATABASE_HOST: db # ¡Muy importante! Usamos el nombre del servicio de Docker
       DATABASE_USERNAME: postgres
-      DATABASE_PASSWORD: password_temporal # Debes cambiarla en tu database.yml
+      DATABASE_PASSWORD: secure_dev_password_2024 # Contraseña segura para desarrollo
+      DATABASE_PORT: 5432 # Puerto de PostgreSQL
 
   # 2. El servicio de la base de datos PostgreSQL
   db:
@@ -25,7 +27,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password_temporal # Debe coincidir con el valor en la app
+      POSTGRES_PASSWORD: secure_dev_password_2024 # Debe coincidir con el valor en la app
       POSTGRES_DB: notification_engine_api_development
 
   # 3. El servicio de la cola de mensajes para Sidekiq
@@ -45,7 +47,11 @@ services:
       - redis
     environment:
       RAILS_ENV: development
+      DATABASE_URL: postgresql://postgres:secure_dev_password_2024@db:5432/notification_engine_api_development
       DATABASE_HOST: db
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: secure_dev_password_2024
+      DATABASE_PORT: 5432
 
 volumes:
   postgres_data:
